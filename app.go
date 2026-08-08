@@ -2,6 +2,9 @@ package main
 
 import (
 	"fmt"
+	"os"
+	"os/exec"
+	"runtime"
 
 	"gear/internal/embedder"
 	"gear/operations"
@@ -15,7 +18,7 @@ type App struct {
 
 func (a *App) Run() error {
 	for {
-		fmt.Println()
+		clearScreen()
 		fmt.Println("Geareo Save Tool")
 		printMenu()
 
@@ -62,7 +65,7 @@ func (a *App) Run() error {
 
 func (a *App) RunAutoBuilderMenu() error {
 	for {
-		fmt.Println()
+		clearScreen()
 		fmt.Println("Auto Builders")
 		printAutoBuildersMenu()
 
@@ -94,4 +97,20 @@ func (a *App) RunAutoBuilderMenu() error {
 			fmt.Println("Operation completed.")
 		}
 	}
+}
+
+func clearScreen() {
+	var cmd *exec.Cmd
+
+	if runtime.GOOS == "windows" {
+		// Windows expects cmd.exe to run the built-in 'cls' command
+		cmd = exec.Command("cmd", "/c", "cls")
+	} else {
+		// Unix, Linux, and macOS use the 'clear' binary directly
+		cmd = exec.Command("clear")
+	}
+
+	// Redirect command output to the standard terminal output
+	cmd.Stdout = os.Stdout
+	cmd.Run()
 }
